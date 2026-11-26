@@ -31,11 +31,11 @@ namespace SportsSection
                         Pause();
                         break;
                     case "2":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowCostTable();
                         Pause();
                         break;
                     case "3":
-                        Console.WriteLine("Поки не зроблено.");
+                        ShowTrainingTable();
                         Pause();
                         break;
                     case "0":
@@ -73,6 +73,91 @@ namespace SportsSection
             Console.WriteLine("6. EnrollmentDate (DateTime) — дата вступу");
             Console.WriteLine("7. TrainingsPerWeek (int) — кількість тренувань на тиждень");
             Console.WriteLine("\nПідсумкова величина: розподіл вихованців за віковими групами.");
+        }
+
+        static void ShowCostTable()
+        {
+            Console.WriteLine("=== Таблиця вартості тренувань залежно від терміну ===");
+            Console.WriteLine("Тариф: 850.00 грн/міс + реєстраційний внесок 150.00 грн (знижка 10% від 3.0 міс.)\n");
+
+            double from = 0.5;
+            double to = 5.0;
+            double step = 0.5;
+            double monthlyRate = 850.0;
+            double regFee = 150.0;
+
+            Console.WriteLine($"{"Термін (міс.)",14} | {"Вартість (грн)",16}");
+            Console.WriteLine(new string('-', 33));
+
+            for (double months = from; months <= to + 1e-9; months += step)
+            {
+                double totalCost = months * monthlyRate + regFee;
+                if (months >= 3.0)
+                {
+                    totalCost *= 0.90;
+                }
+
+                Console.WriteLine($"{months,14:F1} | {totalCost,16:F2}");
+            }
+        }
+
+        static void ShowTrainingTable()
+        {
+            Console.WriteLine("=== Звіт: Навантаження (год) за видами спорту (рядки) та днями (стовпці) ===");
+
+            Console.Write("Введіть кількість видів спорту (рядків): ");
+            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
+            {
+                Console.WriteLine("Помилка: кількість рядків має бути цілим додатним числом.");
+                return;
+            }
+
+            Console.Write("Введіть кількість тренувальних днів (стовпців): ");
+            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
+            {
+                Console.WriteLine("Помилка: кількість стовпців має бути цілим додатним числом.");
+                return;
+            }
+
+            Console.WriteLine();
+
+            double[] colTotals = new double[cols];
+            double grandTotal = 0;
+
+            Console.Write($"{"Секція",10}");
+            for (int col = 1; col <= cols; col++)
+            {
+                Console.Write($"{"День " + col,10}");
+            }
+            Console.WriteLine($"{"Разом",12}");
+
+            Console.WriteLine(new string('-', 10 + cols * 10 + 12));
+
+            for (int row = 1; row <= rows; row++)
+            {
+                double rowSum = 0;
+                Console.Write($"{"Вид #" + row,10}");
+
+                for (int col = 1; col <= cols; col++)
+                {
+                    double hours = row * 1.5 + col * 0.5;
+                    rowSum += hours;
+                    colTotals[col - 1] += hours;
+
+                    Console.Write($"{hours,10:F1}");
+                }
+
+                grandTotal += rowSum;
+                Console.WriteLine($"{rowSum,12:F1}");
+            }
+
+            Console.WriteLine(new string('-', 10 + cols * 10 + 12));
+            Console.Write($"{"Підсумок",10}");
+            for (int col = 0; col < cols; col++)
+            {
+                Console.Write($"{colTotals[col],10:F1}");
+            }
+            Console.WriteLine($"{grandTotal,12:F1}");
         }
     }
 }
