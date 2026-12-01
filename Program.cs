@@ -21,10 +21,10 @@ namespace SportsSection
                 switch (choice)
                 {
                     case "1": ShowAbout(); Pause(); break;
-                    case "2": PrintCostTable(0.5, 5.0, 0.5); Pause(); break;
+                    case "2": RunCostTabulation(); Pause(); break;
                     case "3": ShowTrainingTable(); Pause(); break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
-                    default: Console.WriteLine("Помилка: немає такого пункту меню."); Pause(); break;
+                    default: Console.WriteLine("Помилка: немає такого пункту меню. Спробуйте ще раз."); Pause(); break;
                 }
             }
         }
@@ -120,6 +120,17 @@ namespace SportsSection
             return totalCost;
         }
 
+        static void RunCostTabulation()
+        {
+            Console.WriteLine("=== Налаштування параметрів табулювання ===");
+            double from = ReadDouble("Введіть початковий термін (міс., від 0.5 до 12): ", 0.5, 12.0);
+            double to = ReadDouble($"Введіть кінцевий термін (міс., від {from} до 24): ", from, 24.0);
+            double step = ReadDouble("Введіть крок зміни терміну (міс., від 0.1 до 6): ", 0.1, 6.0);
+            Console.WriteLine();
+
+            PrintCostTable(from, to, step);
+        }
+
         static void PrintCostTable(double from, double to, double step)
         {
             Console.WriteLine("=== Таблиця вартості тренувань залежно від терміну ===");
@@ -139,20 +150,8 @@ namespace SportsSection
         {
             Console.WriteLine("=== Звіт: Навантаження (год) за видами спорту (рядки) та днями (стовпці) ===");
 
-            Console.Write("Введіть кількість видів спорту (рядків): ");
-            if (!int.TryParse(Console.ReadLine(), out int rows) || rows <= 0)
-            {
-                Console.WriteLine("Помилка: кількість рядків має бути цілим додатним числом.");
-                return;
-            }
-
-            Console.Write("Введіть кількість тренувальних днів (стовпців): ");
-            if (!int.TryParse(Console.ReadLine(), out int cols) || cols <= 0)
-            {
-                Console.WriteLine("Помилка: кількість стовпців має бути цілим додатним числом.");
-                return;
-            }
-
+            int rows = ReadInt("Введіть кількість видів спорту (рядків, від 1 до 20): ", 1, 20);
+            int cols = ReadInt("Введіть кількість тренувальних днів (стовпців, від 1 до 14): ", 1, 14);
             Console.WriteLine();
 
             double[] colTotals = new double[cols];
