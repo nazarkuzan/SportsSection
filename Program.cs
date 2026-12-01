@@ -14,40 +14,29 @@ namespace SportsSection
 
             while (running)
             {
-                Console.WriteLine("=== СПОРТИВНА СЕКЦІЯ (Облік вихованців) ===");
-                Console.WriteLine("1 — довідка про програму та поля сутності");
-                Console.WriteLine("2 — табулювання вартості абонементу");
-                Console.WriteLine("3 — таблиця тренувальних годин за секціями та днями");
-                Console.WriteLine("0 — вихід");
-                Console.Write("Ваш вибір: ");
-
+                ShowMenu();
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
                 switch (choice)
                 {
-                    case "1":
-                        ShowAbout();
-                        Pause();
-                        break;
-                    case "2":
-                        ShowCostTable();
-                        Pause();
-                        break;
-                    case "3":
-                        ShowTrainingTable();
-                        Pause();
-                        break;
-                    case "0":
-                        running = false;
-                        Console.WriteLine("Роботу завершено. До побачення!");
-                        break;
-                    default:
-                        Console.WriteLine("Помилка: немає такого пункту меню. Спробуйте ще раз.");
-                        Pause();
-                        break;
+                    case "1": ShowAbout(); Pause(); break;
+                    case "2": PrintCostTable(0.5, 5.0, 0.5); Pause(); break;
+                    case "3": ShowTrainingTable(); Pause(); break;
+                    case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
+                    default: Console.WriteLine("Помилка: немає такого пункту меню."); Pause(); break;
                 }
             }
+        }
+
+        static void ShowMenu()
+        {
+            Console.WriteLine("=== СПОРТИВНА СЕКЦІЯ (Облік вихованців) ===");
+            Console.WriteLine("1 — довідка про програму та поля сутності");
+            Console.WriteLine("2 — табулювання вартості абонементу");
+            Console.WriteLine("3 — таблиця тренувальних годин за секціями та днями");
+            Console.WriteLine("0 — вихід");
+            Console.Write("Ваш вибір: ");
         }
 
         static void Pause()
@@ -75,29 +64,28 @@ namespace SportsSection
             Console.WriteLine("\nПідсумкова величина: розподіл вихованців за віковими групами.");
         }
 
-        static void ShowCostTable()
+        static double CalculateAbonementCost(double months, double monthlyRate, double regFee)
+        {
+            double totalCost = months * monthlyRate + regFee;
+            if (months >= 3.0)
+            {
+                totalCost *= 0.90;
+            }
+            return totalCost;
+        }
+
+        static void PrintCostTable(double from, double to, double step)
         {
             Console.WriteLine("=== Таблиця вартості тренувань залежно від терміну ===");
             Console.WriteLine("Тариф: 850.00 грн/міс + реєстраційний внесок 150.00 грн (знижка 10% від 3.0 міс.)\n");
-
-            double from = 0.5;
-            double to = 5.0;
-            double step = 0.5;
-            double monthlyRate = 850.0;
-            double regFee = 150.0;
 
             Console.WriteLine($"{"Термін (міс.)",14} | {"Вартість (грн)",16}");
             Console.WriteLine(new string('-', 33));
 
             for (double months = from; months <= to + 1e-9; months += step)
             {
-                double totalCost = months * monthlyRate + regFee;
-                if (months >= 3.0)
-                {
-                    totalCost *= 0.90;
-                }
-
-                Console.WriteLine($"{months,14:F1} | {totalCost,16:F2}");
+                double cost = CalculateAbonementCost(months, 850.0, 150.0);
+                Console.WriteLine($"{months,14:F1} | {cost,16:F2}");
             }
         }
 
@@ -143,7 +131,6 @@ namespace SportsSection
                     double hours = row * 1.5 + col * 0.5;
                     rowSum += hours;
                     colTotals[col - 1] += hours;
-
                     Console.Write($"{hours,10:F1}");
                 }
 
