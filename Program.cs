@@ -11,14 +11,15 @@ namespace SportsSection
             Console.InputEncoding = Encoding.UTF8;
 
             // Дані живуть у Main і передаються в методи параметрами
-            double[] values = new double[100]; // тижневе навантаження вихованців (год)
-            int count = 0;                     // скільки елементів зайнято
+            const int Capacity = 100;
+            double[] values = new double[Capacity]; // тижневе навантаження вихованців (год)
+            int count = 0;                          // скільки елементів зайнято
 
             bool running = true;
 
             while (running)
             {
-                ShowMenu(count, values.Length);
+                ShowMenu(count, Capacity);
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
@@ -29,17 +30,38 @@ namespace SportsSection
                     case "3": ShowTrainingTable(); Pause(); break;
                     case "4":
                     {
-                        // Введення збираємо тут, у Main, і передаємо в метод
-                        double hours = ReadDouble("Введіть тижневе навантаження (год, від 0 до 40): ", 0, 40);
-                        AddValue(values, ref count, hours, values.Length);
-                        Console.WriteLine($"Лічильник у Main після виклику: {count}");
+                        double hours = ReadDouble("Введіть навантаження (год/тиждень, від 0 до 60): ", 0, 60);
+                        int before = count;
+                        AddValue(values, ref count, hours, Capacity);
+                        if (count > before)
+                        {
+                            Console.WriteLine($"Значення додано. Номер: {count}.");
+                        }
                         Pause();
                         break;
                     }
-                    case "5": PrintArray(values, count); Pause(); break;
-                    case "6": Console.WriteLine("Поки не зроблено."); Pause(); break;
-                    case "7": Console.WriteLine("Поки не зроблено."); Pause(); break;
-                    case "8": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "5":
+                    {
+                        int n = ReadInt("Скільки значень додати (від 1 до 100): ", 1, Capacity);
+                        int added = 0;
+                        for (int i = 0; i < n; i++)
+                        {
+                            if (count == Capacity)
+                            {
+                                Console.WriteLine("Місця більше немає.");
+                                break;
+                            }
+                            double hours = ReadDouble($"Значення №{count + 1} (від 0 до 60): ", 0, 60);
+                            AddValue(values, ref count, hours, Capacity);
+                            added++;
+                        }
+                        Console.WriteLine($"Додано значень: {added}.");
+                        Pause();
+                        break;
+                    }
+                    case "6": PrintArray(values, count); Pause(); break;
+                    case "7": PrintStatistics(values, count); Pause(); break;
+                    case "8": ShowPassingDemo(); Pause(); break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Помилка: немає такого пункту меню. Спробуйте ще раз."); Pause(); break;
                 }
@@ -49,15 +71,15 @@ namespace SportsSection
         static void ShowMenu(int count, int capacity)
         {
             Console.WriteLine("=== СПОРТИВНА СЕКЦІЯ (Облік вихованців) ===");
-            Console.WriteLine($"Записів у сховищі: {count} з {capacity}");
+            Console.WriteLine($"Записів у масиві: {count} з {capacity}");
             Console.WriteLine("1 — довідка про програму та поля сутності");
             Console.WriteLine("2 — табулювання вартості абонементу");
             Console.WriteLine("3 — таблиця тренувальних годин за секціями та днями");
-            Console.WriteLine("4 — додати значення (навантаження, год)");
-            Console.WriteLine("5 — показати масив");
-            Console.WriteLine("6 — видалити за номером");
+            Console.WriteLine("4 — додати одне значення");
+            Console.WriteLine("5 — заповнити кілька значень");
+            Console.WriteLine("6 — показати масив");
             Console.WriteLine("7 — показати статистику");
-            Console.WriteLine("8 — дослід: значиме та посилальне");
+            Console.WriteLine("8 — дослід: значення і посилання");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -131,6 +153,147 @@ namespace SportsSection
 
                 return value;
             }
+        }
+
+        // Додає значення в кінець масиву. Масив передається без ref (він посилальний),
+        // лічильник — з ref, бо int передається копією.
+        static void AddValue(double[] values, ref int count, double newValue, int capacity)
+        {
+            if (count == capacity)
+            {
+                Console.WriteLine("Місця більше немає.");
+                return;
+            }
+
+            values[count] = newValue;
+            count++;
+        }
+
+        // Виводить перші count елементів таблицею з номерами. Клавіатуру не читає.
+        static void PrintArray(double[] values, int count)
+        {
+            Console.WriteLine("=== Вміст масиву (навантаження, год/тиждень) ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4} | {"Годин",10}");
+            Console.WriteLine(new string('-', 17));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4} | {values[i],10:F1}");
+            }
+
+            Console.WriteLine($"Усього елементів: {count}");
+        }
+
+        // Повертає через out два результати: найбільше значення та його номер (з 1).
+        // Для порожнього набору max = 0 і maxNumber = 0 (номер 0 означає «немає»).
+        static void FindMax(double[] values, int count, out double max, out int maxNumber)
+        {
+            if (count == 0)
+            {
+                max = 0;
+                maxNumber = 0;
+                return;
+            }
+
+            max = values[0];
+            maxNumber = 1;
+
+            for (int i = 1; i < count; i++)
+            {
+                if (values[i] > max)
+                {
+                    max = values[i];
+                    maxNumber = i + 1;
+                }
+            }
+        }
+
+        // Повертає через out суму та середнє. Перевірка count > 0 захищає від ділення на нуль.
+        static void Statistics(double[] values, int count, out double sum, out double average)
+        {
+            sum = 0;
+            for (int i = 0; i < count; i++)
+            {
+                sum += values[i];
+            }
+
+            average = count > 0 ? sum / count : 0;
+        }
+
+        // Виводить статистику. Порожній набір обробляється окремо.
+        static void PrintStatistics(double[] values, int count)
+        {
+            Console.WriteLine("=== Статистика навантаження ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній — статистики немає.");
+                return;
+            }
+
+            double sum;
+            double average;
+            Statistics(values, count, out sum, out average);
+
+            double max;
+            int maxNumber;
+            FindMax(values, count, out max, out maxNumber);
+
+            Console.WriteLine($"Кількість елементів: {count}");
+            Console.WriteLine($"Сума годин:          {sum:F1}");
+            Console.WriteLine($"Середнє значення:    {average:F2}");
+            Console.WriteLine($"Найбільше значення:  {max:F1} (номер {maxNumber})");
+        }
+
+        // Метод намагається змінити int-параметр без ref: змінюється лише копія.
+        static void TryChangeInt(int value)
+        {
+            value = value + 100;
+            Console.WriteLine($"   Усередині методу: value = {value}");
+        }
+
+        // Метод змінює елемент масиву: масив посилальний, тож зміна видна ззовні.
+        static void ChangeArrayElement(int[] prices)
+        {
+            prices[0] = prices[0] + 100;
+            Console.WriteLine($"   Усередині методу: prices[0] = {prices[0]}");
+        }
+
+        // Метод підміняє масив цілком: нова адреса потрапляє лише в копію параметра.
+        static void TryReplaceArray(int[] prices)
+        {
+            prices = new int[] { 1, 2, 3 };
+            Console.WriteLine($"   Усередині методу: prices[0] = {prices[0]}");
+        }
+
+        // Дослід для звіту: значиме проти посилального
+        static void ShowPassingDemo()
+        {
+            Console.WriteLine("=== Дослід: значиме і посилальне ===\n");
+
+            int price = 50;
+            Console.WriteLine("1) int без ref:");
+            Console.WriteLine($"   До виклику:       price = {price}");
+            TryChangeInt(price);
+            Console.WriteLine($"   Після виклику:    price = {price}\n");
+
+            int[] prices = { 50, 70, 90 };
+            Console.WriteLine("2) Зміна елемента масиву:");
+            Console.WriteLine($"   До виклику:       prices[0] = {prices[0]}");
+            ChangeArrayElement(prices);
+            Console.WriteLine($"   Після виклику:    prices[0] = {prices[0]}\n");
+
+            Console.WriteLine("3) Підміна масиву цілком:");
+            Console.WriteLine($"   До виклику:       prices[0] = {prices[0]}");
+            TryReplaceArray(prices);
+            Console.WriteLine($"   Після виклику:    prices[0] = {prices[0]}");
         }
 
         static double CalculateAbonementCost(double months, double monthlyRate, double regFee)
@@ -213,46 +376,6 @@ namespace SportsSection
                 Console.Write($"{colTotals[col],10:F1}");
             }
             Console.WriteLine($"{grandTotal,12:F1}");
-        }
-
-        // ===== Лаб 9 =====
-
-        // Додає значення в масив. Масив передається без ref (посилальний тип),
-        // лічильник — з ref (значимий тип, інакше зміна загубилась би).
-        static void AddValue(double[] values, ref int count, double newValue, int capacity)
-        {
-            if (count == capacity)
-            {
-                Console.WriteLine("Місця більше немає.");
-                return;
-            }
-
-            values[count] = newValue;
-            count++;
-            Console.WriteLine($"Додано значення {newValue:F1}. Номер запису: {count}.");
-        }
-
-        // Виводить перші count елементів таблицею з номерами. Нічого не питає.
-        static void PrintArray(double[] values, int count)
-        {
-            Console.WriteLine("=== Навантаження вихованців (год на тиждень) ===");
-
-            if (count == 0)
-            {
-                Console.WriteLine("Масив порожній.");
-                return;
-            }
-
-            Console.WriteLine($"{"№",4} | {"Годин",8}");
-            Console.WriteLine(new string('-', 15));
-
-            for (int i = 0; i < count; i++)
-            {
-                Console.WriteLine($"{i + 1,4} | {values[i],8:F1}");
-            }
-
-            Console.WriteLine(new string('-', 15));
-            Console.WriteLine($"Записів: {count}");
         }
     }
 }
