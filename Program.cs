@@ -62,6 +62,19 @@ namespace SportsSection
                     case "6": PrintArray(values, count); Pause(); break;
                     case "7": PrintStatistics(values, count); Pause(); break;
                     case "8": ShowPassingDemo(); Pause(); break;
+                    case "9":
+                    {
+                        // Номер збирається тут, у Main, і передається в метод параметром
+                        int number = ReadInt("Номер елемента для видалення (від 1 до 100): ", 1, Capacity);
+                        int before = count;
+                        RemoveAt(values, ref count, number - 1);
+                        if (count < before)
+                        {
+                            Console.WriteLine($"Елемент №{number} видалено.");
+                        }
+                        Pause();
+                        break;
+                    }
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Помилка: немає такого пункту меню. Спробуйте ще раз."); Pause(); break;
                 }
@@ -80,6 +93,7 @@ namespace SportsSection
             Console.WriteLine("6 — показати масив");
             Console.WriteLine("7 — показати статистику");
             Console.WriteLine("8 — дослід: значення і посилання");
+            Console.WriteLine("9 — видалити за номером");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -167,6 +181,25 @@ namespace SportsSection
 
             values[count] = newValue;
             count++;
+        }
+
+        // Видаляє елемент з індексом index (відлік з 0), зсуваючи решту вліво,
+        // і зменшує лічильник. Неправильний індекс — повідомлення й вихід без змін.
+        static void RemoveAt(double[] values, ref int count, int index)
+        {
+            if (index < 0 || index >= count)
+            {
+                Console.WriteLine("Помилка: елемента з таким номером немає. Нічого не змінено.");
+                return;
+            }
+
+            for (int i = index; i < count - 1; i++)
+            {
+                values[i] = values[i + 1];
+            }
+
+            count--;
+            values[count] = 0; // очищаємо звільнену комірку
         }
 
         // Виводить перші count елементів таблицею з номерами. Клавіатуру не читає.
