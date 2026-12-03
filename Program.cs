@@ -10,11 +10,15 @@ namespace SportsSection
             Console.OutputEncoding = Encoding.UTF8;
             Console.InputEncoding = Encoding.UTF8;
 
+            // Дані живуть у Main і передаються в методи параметрами
+            double[] values = new double[100]; // тижневе навантаження вихованців (год)
+            int count = 0;                     // скільки елементів зайнято
+
             bool running = true;
 
             while (running)
             {
-                ShowMenu();
+                ShowMenu(count, values.Length);
                 string choice = Console.ReadLine();
                 Console.WriteLine();
 
@@ -23,18 +27,37 @@ namespace SportsSection
                     case "1": ShowAbout(); Pause(); break;
                     case "2": RunCostTabulation(); Pause(); break;
                     case "3": ShowTrainingTable(); Pause(); break;
+                    case "4":
+                    {
+                        // Введення збираємо тут, у Main, і передаємо в метод
+                        double hours = ReadDouble("Введіть тижневе навантаження (год, від 0 до 40): ", 0, 40);
+                        AddValue(values, ref count, hours, values.Length);
+                        Console.WriteLine($"Лічильник у Main після виклику: {count}");
+                        Pause();
+                        break;
+                    }
+                    case "5": PrintArray(values, count); Pause(); break;
+                    case "6": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "7": Console.WriteLine("Поки не зроблено."); Pause(); break;
+                    case "8": Console.WriteLine("Поки не зроблено."); Pause(); break;
                     case "0": running = false; Console.WriteLine("Роботу завершено. До побачення!"); break;
                     default: Console.WriteLine("Помилка: немає такого пункту меню. Спробуйте ще раз."); Pause(); break;
                 }
             }
         }
 
-        static void ShowMenu()
+        static void ShowMenu(int count, int capacity)
         {
             Console.WriteLine("=== СПОРТИВНА СЕКЦІЯ (Облік вихованців) ===");
+            Console.WriteLine($"Записів у сховищі: {count} з {capacity}");
             Console.WriteLine("1 — довідка про програму та поля сутності");
             Console.WriteLine("2 — табулювання вартості абонементу");
             Console.WriteLine("3 — таблиця тренувальних годин за секціями та днями");
+            Console.WriteLine("4 — додати значення (навантаження, год)");
+            Console.WriteLine("5 — показати масив");
+            Console.WriteLine("6 — видалити за номером");
+            Console.WriteLine("7 — показати статистику");
+            Console.WriteLine("8 — дослід: значиме та посилальне");
             Console.WriteLine("0 — вихід");
             Console.Write("Ваш вибір: ");
         }
@@ -190,6 +213,46 @@ namespace SportsSection
                 Console.Write($"{colTotals[col],10:F1}");
             }
             Console.WriteLine($"{grandTotal,12:F1}");
+        }
+
+        // ===== Лаб 9 =====
+
+        // Додає значення в масив. Масив передається без ref (посилальний тип),
+        // лічильник — з ref (значимий тип, інакше зміна загубилась би).
+        static void AddValue(double[] values, ref int count, double newValue, int capacity)
+        {
+            if (count == capacity)
+            {
+                Console.WriteLine("Місця більше немає.");
+                return;
+            }
+
+            values[count] = newValue;
+            count++;
+            Console.WriteLine($"Додано значення {newValue:F1}. Номер запису: {count}.");
+        }
+
+        // Виводить перші count елементів таблицею з номерами. Нічого не питає.
+        static void PrintArray(double[] values, int count)
+        {
+            Console.WriteLine("=== Навантаження вихованців (год на тиждень) ===");
+
+            if (count == 0)
+            {
+                Console.WriteLine("Масив порожній.");
+                return;
+            }
+
+            Console.WriteLine($"{"№",4} | {"Годин",8}");
+            Console.WriteLine(new string('-', 15));
+
+            for (int i = 0; i < count; i++)
+            {
+                Console.WriteLine($"{i + 1,4} | {values[i],8:F1}");
+            }
+
+            Console.WriteLine(new string('-', 15));
+            Console.WriteLine($"Записів: {count}");
         }
     }
 }
